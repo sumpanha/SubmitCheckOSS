@@ -16,6 +16,7 @@ import { SettingsPage } from '@/pages/SettingsPage';
 import { GroupWorkspacePage } from '@/pages/GroupWorkspacePage';
 import { TaskBoardPage } from '@/pages/TaskBoardPage';
 import { PresentationPlannerPage } from '@/pages/PresentationPlannerPage';
+import { AcademicQualityPage } from '@/pages/AcademicQualityPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -82,6 +83,22 @@ export function App() {
         element={
           <ProtectedRoute>
             <DetailedResultsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/assignments/:id/quality"
+        element={
+          <ProtectedRoute>
+            <AcademicQualityPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/assignments/:id/history"
+        element={
+          <ProtectedRoute>
+            <AcademicQualityPage defaultTab="history" />
           </ProtectedRoute>
         }
       />

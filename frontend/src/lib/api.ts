@@ -1,10 +1,14 @@
 import type {
   ActivityLogDto,
+  AiSignalsResponse,
   AnalysisDetailDto,
   AnalysisSummaryDto,
   ApiErrorPayload,
   AssignmentDto,
   AuthResponse,
+  CitationCheckDto,
+  CitationStyle,
+  CorpusDocumentDto,
   DashboardSummaryDto,
   DocumentDetailDto,
   DocumentDto,
@@ -15,11 +19,15 @@ import type {
   ProjectGroupDto,
   RequirementCategory,
   RequirementItemDto,
+  RevisionNoteDto,
+  RevisionTimelineDto,
+  SimilarityCheckDto,
   TaskCommentDto,
   TaskDto,
   TaskPriority,
   TaskStatus,
   UserDto,
+  VersionDiffDto,
 } from '@/types/api';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
@@ -443,5 +451,62 @@ export const api = {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  },
+
+  // Phase 3: Citations, Similarity, Revision History, AI Signals
+  listCitationChecks(assignmentId: string) {
+    return request<CitationCheckDto[]>(`/api/v1/assignments/${assignmentId}/citations`);
+  },
+  runCitationCheck(
+    assignmentId: string,
+    body: { targetStyle: CitationStyle; harvardVariant?: string; documentId?: string }
+  ) {
+    return request<CitationCheckDto>(`/api/v1/assignments/${assignmentId}/citations/check`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+  listSimilarityCorpus(assignmentId: string) {
+    return request<CorpusDocumentDto[]>(`/api/v1/assignments/${assignmentId}/similarity/corpus`);
+  },
+  addSimilarityCorpus(
+    assignmentId: string,
+    body: { title: string; sourceLabel: string; contentText: string }
+  ) {
+    return request<CorpusDocumentDto>(`/api/v1/assignments/${assignmentId}/similarity/corpus`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+  deleteSimilarityCorpus(assignmentId: string, corpusId: string) {
+    return request<void>(`/api/v1/assignments/${assignmentId}/similarity/corpus/${corpusId}`, {
+      method: 'DELETE',
+    });
+  },
+  listSimilarityChecks(assignmentId: string) {
+    return request<SimilarityCheckDto[]>(`/api/v1/assignments/${assignmentId}/similarity`);
+  },
+  runSimilarityCheck(assignmentId: string) {
+    return request<SimilarityCheckDto>(`/api/v1/assignments/${assignmentId}/similarity/check`, {
+      method: 'POST',
+    });
+  },
+  getRevisionTimeline(assignmentId: string) {
+    return request<RevisionTimelineDto>(`/api/v1/assignments/${assignmentId}/history`);
+  },
+  addRevisionNote(assignmentId: string, body: { documentId: string; noteText: string }) {
+    return request<RevisionNoteDto>(`/api/v1/assignments/${assignmentId}/history/notes`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+  compareRevisionVersions(assignmentId: string, fromDocId: string, toDocId: string) {
+    const qs = new URLSearchParams({ fromDocId, toDocId });
+    return request<VersionDiffDto>(`/api/v1/assignments/${assignmentId}/history/compare?${qs}`);
+  },
+  checkAiSignals(assignmentId: string) {
+    return request<AiSignalsResponse>(`/api/v1/assignments/${assignmentId}/ai-signals`, {
+      method: 'POST',
+    });
   },
 };

@@ -1,5 +1,11 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle2, FileSearch, FileUp, SplitSquareHorizontal } from 'lucide-react';
+import {
+  CheckCircle2,
+  FileSearch,
+  FileUp,
+  ShieldCheck,
+  SplitSquareHorizontal,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const steps = [
@@ -7,6 +13,7 @@ const steps = [
   { key: 'requirements', label: '2. Review Requirements', icon: FileSearch },
   { key: 'analysis', label: '3. Run Analysis', icon: CheckCircle2 },
   { key: 'results', label: '4. Split-View Results', icon: SplitSquareHorizontal },
+  { key: 'quality', label: '5. Quality & History', icon: ShieldCheck },
 ] as const;
 
 export function AssignmentWorkflowNav({
@@ -15,11 +22,14 @@ export function AssignmentWorkflowNav({
   latestAnalysisId,
 }: {
   assignmentId: string;
-  activeStep: 'upload' | 'requirements' | 'analysis' | 'results';
+  activeStep: 'upload' | 'requirements' | 'analysis' | 'results' | 'quality';
   latestAnalysisId?: string;
 }) {
   return (
-    <nav aria-label="Assignment workflow steps" className="flex flex-wrap gap-2 border-b border-border pb-4">
+    <nav
+      aria-label="Assignment workflow steps"
+      className="flex flex-wrap gap-2 border-b border-border pb-4"
+    >
       {steps.map((step) => {
         const Icon = step.icon;
         const isActive = step.key === activeStep;

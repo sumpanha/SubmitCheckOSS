@@ -267,6 +267,115 @@ export interface DashboardSummaryDto {
   myTasks: TaskDto[];
 }
 
+export type CitationStyle = 'APA_7' | 'MLA_9' | 'IEEE' | 'HARVARD';
+
+export interface CitationIssueDto {
+  type: string;
+  severity: string;
+  excerpt: string;
+  message: string;
+  suggestedFix: string;
+}
+
+export interface CitationCheckDto {
+  id: string;
+  assignmentId: string;
+  documentId: string;
+  documentFilename: string;
+  targetStyle: CitationStyle;
+  harvardVariant?: string | null;
+  inTextCount: number;
+  referenceCount: number;
+  issueCount: number;
+  issues: CitationIssueDto[];
+  disclaimerText: string;
+  createdAt: string;
+}
+
+export interface CorpusDocumentDto {
+  id: string;
+  title: string;
+  sourceLabel: string;
+  wordCount: number;
+  createdAt: string;
+}
+
+export interface SimilarityMatchDto {
+  matchType: 'EXACT' | 'NEAR_DUPLICATE';
+  matchedSourceTitle: string;
+  matchedSourceLabel: string;
+  passageSimilarityPercent: number;
+  submissionExcerpt: string;
+  sourceExcerpt: string;
+}
+
+export interface SimilarityCheckDto {
+  id: string;
+  assignmentId: string;
+  sourceDocumentId: string;
+  sourceFilename: string;
+  comparedDocumentCount: number;
+  overallSimilarityPercent: number;
+  exactMatchCount: number;
+  nearDuplicateCount: number;
+  matches: SimilarityMatchDto[];
+  scopeDescription: string;
+  disclaimerText: string;
+  createdAt: string;
+}
+
+export interface RevisionNoteDto {
+  id: string;
+  documentId: string;
+  authorName: string;
+  noteText: string;
+  createdAt: string;
+}
+
+export interface RevisionVersionDto {
+  documentId: string;
+  versionNumber: number;
+  originalFilename: string;
+  fileFormat: FileFormat;
+  wordCount: number;
+  pageCount: number;
+  wordCountDeltaFromPrevious?: number | null;
+  changeSummary: string;
+  uploadedAt: string;
+  notes: RevisionNoteDto[];
+}
+
+export interface RevisionTimelineDto {
+  assignmentId: string;
+  versions: RevisionVersionDto[];
+  authorshipDisclaimer: string;
+}
+
+export interface VersionDiffDto {
+  fromDocumentId: string;
+  fromVersion: number;
+  fromFilename: string;
+  toDocumentId: string;
+  toVersion: number;
+  toFilename: string;
+  wordDelta: number;
+  pageDelta: number;
+  addedHeadings: string[];
+  removedHeadings: string[];
+  addedSampleLines: string[];
+  removedSampleLines: string[];
+  summary: string;
+}
+
+export interface AiSignalsResponse {
+  status: 'DISABLED' | 'UNAVAILABLE';
+  experimental: boolean;
+  optedIn: boolean;
+  modelConfigured: boolean;
+  message: string;
+  importantLimitations: string[];
+}
+
 export interface ApiErrorPayload {
   status: number;
   error: string;
