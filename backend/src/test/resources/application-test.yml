@@ -18,3 +18,9 @@ submitcheck:
   security:
     jwt-secret: test-only-secret-key-at-least-64-characters-long-for-hmac-sha256-signing
     jwt-expiration-seconds: 3600
+    rate-limit-enabled: true
+    auth-requests-per-minute: 200
+    api-requests-per-minute: 1000
+    clamav-enabled: false
+    clamav-host: localhost
+    clamav-port: 3310

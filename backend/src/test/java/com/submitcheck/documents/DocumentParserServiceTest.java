@@ -30,7 +30,7 @@ class DocumentParserServiceTest {
     private final DocumentParserService parser = new DocumentParserService(new ObjectMapper());
     private final FileValidationService validator = new FileValidationService(
             new SubmitCheckProperties(
-                    new SubmitCheckProperties.Security("x".repeat(64), 3600, List.of()),
+                    new SubmitCheckProperties.Security("x".repeat(64), 3600, List.of(), false, 30, 180, false, "localhost", 3310),
                     new SubmitCheckProperties.Storage("local", "./data"),
                     new SubmitCheckProperties.Uploads(10_000_000L, 50_000_000L),
                     new SubmitCheckProperties.Ai(false, false)

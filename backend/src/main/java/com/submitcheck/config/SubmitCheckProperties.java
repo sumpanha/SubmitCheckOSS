@@ -14,7 +14,13 @@ public record SubmitCheckProperties(
     public record Security(
             String jwtSecret,
             long jwtExpirationSeconds,
-            List<String> corsAllowedOrigins
+            List<String> corsAllowedOrigins,
+            boolean rateLimitEnabled,
+            int authRequestsPerMinute,
+            int apiRequestsPerMinute,
+            boolean clamavEnabled,
+            String clamavHost,
+            int clamavPort
     ) {}
 
     public record Storage(
