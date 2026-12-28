@@ -1,4 +1,5 @@
 import type {
+  ActivityLogDto,
   AnalysisDetailDto,
   AnalysisSummaryDto,
   ApiErrorPayload,
@@ -8,8 +9,16 @@ import type {
   DocumentDetailDto,
   DocumentDto,
   DocumentRole,
+  GroupMemberDto,
+  GroupRole,
+  PresentationPlanDto,
+  ProjectGroupDto,
   RequirementCategory,
   RequirementItemDto,
+  TaskCommentDto,
+  TaskDto,
+  TaskPriority,
+  TaskStatus,
   UserDto,
 } from '@/types/api';
 
@@ -246,6 +255,190 @@ export const api = {
     const a = document.createElement('a');
     a.href = url;
     a.download = `submitcheck-report-${analysisId.slice(0, 8)}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
+
+  // Phase 2: Groups
+  listGroups() {
+    return request<ProjectGroupDto[]>('/api/v1/groups');
+  },
+  createGroup(body: {
+    name: string;
+    courseCode?: string;
+    description?: string;
+    assignmentId?: string | null;
+    dueDate?: string | null;
+  }) {
+    return request<ProjectGroupDto>('/api/v1/groups', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+  deleteGroup(groupId: string) {
+    return request<void>(`/api/v1/groups/${groupId}`, { method: 'DELETE' });
+  },
+  addGroupMember(
+    groupId: string,
+    body: {
+      memberName: string;
+      memberEmail: string;
+      role?: GroupRole;
+      preferredFocus?: string;
+      availabilityHours?: number;
+    }
+  ) {
+    return request<GroupMemberDto>(`/api/v1/groups/${groupId}/members`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+  removeGroupMember(groupId: string, memberId: string) {
+    return request<void>(`/api/v1/groups/${groupId}/members/${memberId}`, { method: 'DELETE' });
+  },
+
+  // Phase 2: Tasks & My Tasks
+  listMyTasks() {
+    return request<TaskDto[]>('/api/v1/tasks/my');
+  },
+  listGroupTasks(groupId: string) {
+    return request<TaskDto[]>(`/api/v1/groups/${groupId}/tasks`);
+  },
+  createGroupTask(
+    groupId: string,
+    body: {
+      title: string;
+      description?: string;
+      priority?: TaskPriority;
+      estimatedHours?: number;
+      assigneeMemberId?: string | null;
+      dueDate?: string | null;
+    }
+  ) {
+    return request<TaskDto>(`/api/v1/groups/${groupId}/tasks`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+  updateGroupTask(
+    groupId: string,
+    taskId: string,
+    body: Partial<{
+      title: string;
+      description: string;
+      status: TaskStatus;
+      priority: TaskPriority;
+      estimatedHours: number;
+      assigneeMemberId: string;
+      clearAssignee: boolean;
+      dueDate: string;
+      approved: boolean;
+    }>
+  ) {
+    return request<TaskDto>(`/api/v1/groups/${groupId}/tasks/${taskId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    });
+  },
+  deleteGroupTask(groupId: string, taskId: string) {
+    return request<void>(`/api/v1/groups/${groupId}/tasks/${taskId}`, { method: 'DELETE' });
+  },
+  proposeTaskDistribution(groupId: string) {
+    return request<TaskDto[]>(`/api/v1/groups/${groupId}/tasks/propose-distribution`, {
+      method: 'POST',
+    });
+  },
+  approveTask(groupId: string, taskId: string) {
+    return request<TaskDto>(`/api/v1/groups/${groupId}/tasks/${taskId}/approve`, {
+      method: 'POST',
+    });
+  },
+  listTaskComments(groupId: string, taskId: string) {
+    return request<TaskCommentDto[]>(`/api/v1/groups/${groupId}/tasks/${taskId}/comments`);
+  },
+  addTaskComment(groupId: string, taskId: string, body: string) {
+    return request<TaskCommentDto>(`/api/v1/groups/${groupId}/tasks/${taskId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ body }),
+    });
+  },
+  listGroupActivity(groupId: string) {
+    return request<ActivityLogDto[]>(`/api/v1/groups/${groupId}/activity`);
+  },
+  async downloadGroupSharePlan(groupId: string, memberId?: string) {
+    const token = getStoredToken();
+    const qs = memberId ? `?memberId=${encodeURIComponent(memberId)}` : '';
+    const res = await fetch(`${BASE_URL}/api/v1/groups/${groupId}/share-plan${qs}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) throw new Error('Could not export responsibility plan.');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = memberId ? 'individual-responsibility-plan.md' : 'group-responsibility-plan.md';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
+
+  // Phase 2: Presentation Role Generator
+  listPresentations(groupId: string) {
+    return request<PresentationPlanDto[]>(`/api/v1/groups/${groupId}/presentations`);
+  },
+  generatePresentation(
+    groupId: string,
+    body: { title?: string; totalDurationMinutes?: number; submissionDocumentId?: string | null }
+  ) {
+    return request<PresentationPlanDto>(`/api/v1/groups/${groupId}/presentations/generate`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+  updatePresentationSegment(
+    planId: string,
+    segmentId: string,
+    body: Partial<{
+      memberId: string;
+      sectionTitle: string;
+      allocatedSeconds: number;
+      speakingNotes: string;
+      transitionCue: string;
+    }>
+  ) {
+    return request<PresentationPlanDto>(
+      `/api/v1/presentations/${planId}/segments/${segmentId}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+      }
+    );
+  },
+  async downloadPresentationPlan(
+    planId: string,
+    format: 'markdown' | 'json' = 'markdown',
+    memberId?: string
+  ) {
+    const token = getStoredToken();
+    const params = new URLSearchParams({ format });
+    if (memberId) params.set('memberId', memberId);
+    const res = await fetch(`${BASE_URL}/api/v1/presentations/${planId}/export?${params}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) throw new Error('Could not export presentation plan.');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download =
+      format === 'json'
+        ? 'presentation-plan.json'
+        : memberId
+          ? 'speaker-cue-sheet.md'
+          : 'presentation-plan.md';
     document.body.appendChild(a);
     a.click();
     a.remove();

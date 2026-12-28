@@ -159,13 +159,112 @@ export interface AnalysisDetailDto {
   findings: FindingDto[];
 }
 
+export type GroupRole = 'OWNER' | 'MEMBER' | 'REVIEWER';
+
+export interface GroupMemberDto {
+  id: string;
+  groupId: string;
+  userId?: string | null;
+  memberName: string;
+  memberEmail: string;
+  role: GroupRole;
+  preferredFocus?: string | null;
+  availabilityHours: number;
+  joinedAt: string;
+}
+
+export interface ProjectGroupDto {
+  id: string;
+  name: string;
+  courseCode?: string | null;
+  description?: string | null;
+  assignmentId?: string | null;
+  dueDate?: string | null;
+  createdBy: string;
+  members: GroupMemberDto[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'REVIEW' | 'DONE';
+export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH';
+
+export interface TaskDto {
+  id: string;
+  groupId: string;
+  groupName: string;
+  title: string;
+  description?: string | null;
+  status: TaskStatus;
+  priority: TaskPriority;
+  estimatedHours: number;
+  assigneeMemberId?: string | null;
+  assigneeName?: string | null;
+  dueDate?: string | null;
+  sourceRequirementId?: string | null;
+  approved: boolean;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TaskCommentDto {
+  id: string;
+  taskId: string;
+  authorId: string;
+  authorName: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface ActivityLogDto {
+  id: string;
+  groupId: string;
+  taskId?: string | null;
+  actorName: string;
+  actionSummary: string;
+  createdAt: string;
+}
+
+export interface PresentationSegmentDto {
+  id: string;
+  segmentOrder: number;
+  memberId?: string | null;
+  speakerName: string;
+  sectionTitle: string;
+  topics: string[];
+  speakingNotes: string;
+  transitionCue?: string | null;
+  allocatedSeconds: number;
+  sourceSectionHeading?: string | null;
+  sourcePage?: number | null;
+}
+
+export interface PresentationPlanDto {
+  id: string;
+  groupId: string;
+  assignmentId?: string | null;
+  sourceDocumentId?: string | null;
+  sourceDocumentFilename?: string | null;
+  title: string;
+  totalDurationMinutes: number;
+  practiceChecklist: string[];
+  segments: PresentationSegmentDto[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface DashboardSummaryDto {
   totalAssignments: number;
   analyzedAssignments: number;
   totalReports: number;
+  activeGroupCount: number;
+  openMyTasksCount: number;
   recentAssignments: AssignmentDto[];
   upcomingDeadlines: AssignmentDto[];
   recentReports: AnalysisSummaryDto[];
+  activeGroups: ProjectGroupDto[];
+  myTasks: TaskDto[];
 }
 
 export interface ApiErrorPayload {

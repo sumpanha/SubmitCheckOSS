@@ -58,7 +58,7 @@ export function DashboardPage() {
         </Alert>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Total Assignments</CardDescription>
@@ -80,6 +80,22 @@ export function DashboardPage() {
             <CardDescription>Explainable Reports</CardDescription>
             <CardTitle className="text-3xl font-mono">
               {isLoading ? '—' : (data?.totalReports ?? 0)}
+            </CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Active Groups</CardDescription>
+            <CardTitle className="text-3xl font-mono">
+              {isLoading ? '—' : (data?.activeGroupCount ?? 0)}
+            </CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Open My Tasks</CardDescription>
+            <CardTitle className="text-3xl font-mono">
+              {isLoading ? '—' : (data?.openMyTasksCount ?? 0)}
             </CardTitle>
           </CardHeader>
         </Card>
@@ -248,6 +264,70 @@ export function DashboardPage() {
             </CardContent>
           </Card>
         </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Active Group Projects</CardTitle>
+              <CardDescription>Shared academic workspaces you belong to.</CardDescription>
+            </div>
+            <Link to="/groups">
+              <Button variant="outline" size="sm">Manage Groups</Button>
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {!data || data.activeGroups.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                No active group projects yet. Create one in Group Workspaces.
+              </p>
+            ) : (
+              <div className="divide-y divide-border">
+                {data.activeGroups.map((g) => (
+                  <div key={g.id} className="py-2.5 flex items-center justify-between gap-2 text-sm">
+                    <Link to={`/tasks?groupId=${g.id}`} className="font-medium hover:underline truncate">
+                      {g.name}
+                    </Link>
+                    <span className="text-xs font-mono text-muted-foreground shrink-0">
+                      {g.members.length} members
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Tasks Assigned to Me</CardTitle>
+              <CardDescription>Your personal deliverables and presentation prep.</CardDescription>
+            </div>
+            <Link to="/tasks?tab=my">
+              <Button variant="outline" size="sm">Open My Tasks</Button>
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {!data || data.myTasks.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                No tasks assigned to you right now.
+              </p>
+            ) : (
+              <div className="divide-y divide-border">
+                {data.myTasks.map((t) => (
+                  <div key={t.id} className="py-2.5 flex items-center justify-between gap-2 text-sm">
+                    <span className="truncate font-medium">{t.title}</span>
+                    <Badge variant={t.status === 'DONE' ? 'met' : 'default'} className="text-[11px] shrink-0">
+                      {t.status.replaceAll('_', ' ')}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

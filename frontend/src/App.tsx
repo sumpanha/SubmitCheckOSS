@@ -13,6 +13,8 @@ import { AssignmentAnalysisPage } from '@/pages/AssignmentAnalysisPage';
 import { DetailedResultsPage } from '@/pages/DetailedResultsPage';
 import { ReportsPage } from '@/pages/ReportsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
+import { GroupWorkspacePage } from '@/pages/GroupWorkspacePage';
+import { TaskBoardPage } from '@/pages/TaskBoardPage';
 import { RoadmapPlaceholderPage } from '@/pages/RoadmapPlaceholderPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -100,21 +102,11 @@ export function App() {
         }
       />
 
-      {/* Phase 2 planned collaboration routes */}
       <Route
         path="/groups"
         element={
           <ProtectedRoute>
-            <RoadmapPlaceholderPage
-              title="Group Workspace"
-              phase="Phase 2"
-              summary="Create collaborative project workspaces, invite classmates, assign roles, and share responsibility plans."
-              plannedItems={[
-                'Group creation, member invitations, and role-based permissions',
-                'Requirement-driven fair task distribution proposals with member approval',
-                'Exportable individual and group responsibility plans (Share Plan)',
-              ]}
-            />
+            <GroupWorkspacePage />
           </ProtectedRoute>
         }
       />
@@ -122,16 +114,7 @@ export function App() {
         path="/tasks"
         element={
           <ProtectedRoute>
-            <RoadmapPlaceholderPage
-              title="Task Board & My Tasks"
-              phase="Phase 2"
-              summary="Track group deliverables on a Kanban board and manage personal deadlines."
-              plannedItems={[
-                'Kanban columns: To Do, In Progress, Review, Done',
-                'My Tasks view with personal responsibilities, due dates, and rehearsal timer',
-                'Task comments, attachments, and activity history',
-              ]}
-            />
+            <TaskBoardPage />
           </ProtectedRoute>
         }
       />
