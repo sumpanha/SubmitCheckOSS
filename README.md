@@ -32,18 +32,55 @@ SubmitCheck is an open-source academic submission assistant built for university
 
 See [docs/architecture.md](docs/architecture.md), [docs/database-schema.md](docs/database-schema.md), [docs/api-contracts.md](docs/api-contracts.md), [docs/frontend-structure.md](docs/frontend-structure.md), and [docs/roadmap.md](docs/roadmap.md).
 
-## Cross-Platform Download & Setup (Windows, macOS, and Linux)
+## Quick Download & Install (Windows, macOS, and Linux)
 
-SubmitCheck is written in cross-platform Java 21 (Spring Boot) and TypeScript (React + Vite) with no OS-specific scripts required.
+### 1-Line Terminal Installer (Recommended)
 
-### Option A — Download Source Code Archive (No Git Required)
+**Linux & macOS (Bash / Zsh):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/sumpanha/SubmitCheckOSS/main/scripts/install.sh | bash
+submitcheck start
+```
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/sumpanha/SubmitCheckOSS/main/scripts/install.ps1 | iex
+submitcheck start
+```
+
+### Linux Native Packages (`dnf` / `apt` via GitHub Releases)
+
+When a version tag (e.g., `v0.1.0`) is published on [GitHub Releases](https://github.com/sumpanha/SubmitCheckOSS/releases), you can install SubmitCheck natively with your system package manager:
+
+**Fedora / RHEL (`dnf`):**
+```bash
+curl -LO https://github.com/sumpanha/SubmitCheckOSS/releases/latest/download/submitcheck-0.1.0-1.noarch.rpm
+sudo dnf install ./submitcheck-0.1.0-1.noarch.rpm
+submitcheck
+```
+
+**Ubuntu / Debian (`apt`):**
+```bash
+curl -LO https://github.com/sumpanha/SubmitCheckOSS/releases/latest/download/submitcheck_0.1.0_all.deb
+sudo apt install ./submitcheck_0.1.0_all.deb
+submitcheck
+```
+
+### Docker 1-Command Run (Windows, macOS, Linux — No Java/Node Required)
+
+```bash
+git clone https://github.com/sumpanha/SubmitCheckOSS.git && cd SubmitCheckOSS && docker compose --profile full up --build
+```
+Then open **http://localhost:8081**.
+
+### Direct Source Code Download (No Git Required)
 
 Download the MIT-licensed `.zip` archive directly:
 - https://github.com/sumpanha/SubmitCheckOSS/archive/refs/heads/main.zip
 
 Extract the archive on **Windows**, **macOS**, or **Linux**, then open a terminal inside the extracted folder.
 
-### Option B — Clone with Git
+### Manual Development Setup (Clone with Git)
 
 ```bash
 git clone https://github.com/sumpanha/SubmitCheckOSS.git

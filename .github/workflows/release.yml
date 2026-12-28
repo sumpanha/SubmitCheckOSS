@@ -1,0 +1,112 @@
+name: Release Packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend static bundle
+        working-directory: frontend
+        run: npm ci && npm run build
+
+      - name: Bundle frontend into backend jar & package
+        run: |
+          mkdir -p backend/src/main/resources/static
+          cp -r frontend/dist/* backend/src/main/resources/static/
+          cd backend && mvn -B package -DskipTests
+
+      - name: Create cross-platform archives (.tar.gz & .zip) and Linux .deb / .rpm packages
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.1.0"; fi
+          mkdir -p dist/stage/opt/submitcheck dist/stage/usr/local/bin
+          cp backend/target/submitcheck-backend-*.jar dist/stage/opt/submitcheck/submitcheck.jar
+
+          cat > dist/stage/usr/local/bin/submitcheck <<'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          exec java -jar /opt/submitcheck/submitcheck.jar --spring.profiles.active="${SUBMITCHECK_PROFILE:-dev}" "$@"
+          EOF
+          chmod +x dist/stage/usr/local/bin/submitcheck
+
+          # Cross-platform portable archive (Linux, macOS, Windows with Java 21)
+          mkdir -p dist/portable
+          cp dist/stage/opt/submitcheck/submitcheck.jar dist/portable/submitcheck.jar
+          cp README.md LICENSE dist/portable/
+          tar -czf "dist/submitcheck-${VERSION}-portable.tar.gz" -C dist/portable .
+          (cd dist/portable && zip -q -r "../submitcheck-${VERSION}-portable.zip" .)
+
+          # Debian / Ubuntu .deb package
+          mkdir -p dist/deb/DEBIAN
+          cp -r dist/stage/opt dist/stage/usr dist/deb/
+          cat > dist/deb/DEBIAN/control <<EOF
+          Package: submitcheck
+          Version: ${VERSION}
+          Section: education
+          Priority: optional
+          Architecture: all
+          Depends: default-jre | openjdk-21-jre
+          Maintainer: SubmitCheck Contributors
+          Description: Open-source academic submission assistant (Check smarter. Submit confidently.)
+          EOF
+          dpkg-deb --build dist/deb "dist/submitcheck_${VERSION}_all.deb"
+
+          # Fedora / RHEL .rpm package
+          sudo apt-get update && sudo apt-get install -y rpm
+          mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+          cat > ~/rpmbuild/SPECS/submitcheck.spec <<EOF
+          Name:           submitcheck
+          Version:        ${VERSION}
+          Release:        1%{?dist}
+          Summary:        Open-source academic submission assistant
+          License:        MIT
+          BuildArch:      noarch
+          Requires:       java-21-openjdk-headless
+
+          %description
+          SubmitCheck helps university students compare assignment requirements against their drafts, manage group tasks, and plan presentations.
+
+          %install
+          mkdir -p %{buildroot}/opt/submitcheck %{buildroot}/usr/local/bin
+          cp ${GITHUB_WORKSPACE}/dist/stage/opt/submitcheck/submitcheck.jar %{buildroot}/opt/submitcheck/submitcheck.jar
+          cp ${GITHUB_WORKSPACE}/dist/stage/usr/local/bin/submitcheck %{buildroot}/usr/local/bin/submitcheck
+          chmod 755 %{buildroot}/usr/local/bin/submitcheck
+
+          %files
+          /opt/submitcheck/submitcheck.jar
+          /usr/local/bin/submitcheck
+          EOF
+          rpmbuild -bb ~/rpmbuild/SPECS/submitcheck.spec
+          cp ~/rpmbuild/RPMS/noarch/*.rpm dist/
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/*.deb
+            dist/*.rpm
