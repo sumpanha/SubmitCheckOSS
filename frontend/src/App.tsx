@@ -1,22 +1,55 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { AppShell } from '@/components/layout/AppShell';
 import { LandingPage } from '@/pages/LandingPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { RegisterPage } from '@/pages/RegisterPage';
-import { DashboardPage } from '@/pages/DashboardPage';
-import { NewAssignmentPage } from '@/pages/NewAssignmentPage';
-import { DocumentUploadPage } from '@/pages/DocumentUploadPage';
-import { RequirementReviewPage } from '@/pages/RequirementReviewPage';
-import { AssignmentAnalysisPage } from '@/pages/AssignmentAnalysisPage';
-import { DetailedResultsPage } from '@/pages/DetailedResultsPage';
-import { ReportsPage } from '@/pages/ReportsPage';
-import { SettingsPage } from '@/pages/SettingsPage';
-import { GroupWorkspacePage } from '@/pages/GroupWorkspacePage';
-import { TaskBoardPage } from '@/pages/TaskBoardPage';
-import { PresentationPlannerPage } from '@/pages/PresentationPlannerPage';
-import { AcademicQualityPage } from '@/pages/AcademicQualityPage';
+
+const DashboardPage = lazy(() =>
+  import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const NewAssignmentPage = lazy(() =>
+  import('@/pages/NewAssignmentPage').then((m) => ({ default: m.NewAssignmentPage }))
+);
+const DocumentUploadPage = lazy(() =>
+  import('@/pages/DocumentUploadPage').then((m) => ({ default: m.DocumentUploadPage }))
+);
+const RequirementReviewPage = lazy(() =>
+  import('@/pages/RequirementReviewPage').then((m) => ({ default: m.RequirementReviewPage }))
+);
+const AssignmentAnalysisPage = lazy(() =>
+  import('@/pages/AssignmentAnalysisPage').then((m) => ({ default: m.AssignmentAnalysisPage }))
+);
+const DetailedResultsPage = lazy(() =>
+  import('@/pages/DetailedResultsPage').then((m) => ({ default: m.DetailedResultsPage }))
+);
+const AcademicQualityPage = lazy(() =>
+  import('@/pages/AcademicQualityPage').then((m) => ({ default: m.AcademicQualityPage }))
+);
+const ReportsPage = lazy(() =>
+  import('@/pages/ReportsPage').then((m) => ({ default: m.ReportsPage }))
+);
+const SettingsPage = lazy(() =>
+  import('@/pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+);
+const GroupWorkspacePage = lazy(() =>
+  import('@/pages/GroupWorkspacePage').then((m) => ({ default: m.GroupWorkspacePage }))
+);
+const TaskBoardPage = lazy(() =>
+  import('@/pages/TaskBoardPage').then((m) => ({ default: m.TaskBoardPage }))
+);
+const PresentationPlannerPage = lazy(() =>
+  import('@/pages/PresentationPlannerPage').then((m) => ({ default: m.PresentationPlannerPage }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="py-12 text-center text-sm text-muted-foreground" role="status">
+      Loading view...
+    </div>
+  );
+}
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -28,7 +61,11 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
     );
   }
   if (!user) return <Navigate to="/login" replace />;
-  return <AppShell>{children}</AppShell>;
+  return (
+    <AppShell>
+      <Suspense fallback={<RouteFallback />}>{children}</Suspense>
+    </AppShell>
+  );
 }
 
 export function App() {
@@ -118,7 +155,6 @@ export function App() {
           </ProtectedRoute>
         }
       />
-
       <Route
         path="/groups"
         element={

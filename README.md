@@ -22,8 +22,13 @@ SubmitCheck is an open-source academic submission assistant built for university
   - **My Tasks & Rehearsal Timer:** Personal responsibility list across groups paired with an interactive countdown/overtime rehearsal timer
   - **Auto-Assign Presentation Planner:** Splits uploaded submission sections across team members with balanced speaking time, document-grounded speaking notes, suggested speaker transitions, practice checklist, and manual reassignment
   - **Share Plan:** Export individual or full-group responsibility plans and speaker cue sheets (`.md` / `.json`)
-- **Phase 3 (Planned):** Citation & Reference Checker (APA 7, MLA 9, IEEE, Harvard + DOI verification), Authorized Similarity Checker, Document Revision History, Opt-in Experimental AI-Writing Signals
-- **Phase 4 (Planned):** Production hardening, ClamAV malware scanning, Redis async workers, WCAG AA audit, OpenTelemetry observability
+- **Phase 3 — Academic Quality Tools (Implemented):**
+  - **Citation & Reference Checker:** APA 7, MLA 9, IEEE, and Harvard (with configurable institutional variants); detects unmatched in-text citations, uncited references, duplicates, style mixing, incomplete metadata, and DOI format issues with non-destructive suggested fixes
+  - **Authorized Similarity Checker:** Compares submissions only against user-uploaded workspace documents and a user-authorized local collection, highlighting exact and near-duplicate passages with clear scope and "similarity is not plagiarism" explanations
+  - **Document Revision History & Diff:** Chronological version timeline, word deltas, revision notes, and section/line version diffs (clearly distinguished from verified authorship)
+  - **Experimental AI-Writing Signals:** Strictly opt-in; displays `Unavailable` rather than artificial scores when no validated model is configured
+- **Phase 4 — Production Hardening (Implemented):**
+  - Security headers (`nosniff`, `DENY`, `no-store`, `Referrer-Policy`, `Permissions-Policy`), per-IP rate limiting (`429`), request correlation IDs (`X-Request-Id`) with structured latency logging, ClamAV `INSTREAM` scanner adapter, route-level frontend code splitting, multi-stage non-root Dockerfiles, and deployment + accessibility/security guides ([docs/deployment.md](docs/deployment.md), [docs/accessibility-security-review.md](docs/accessibility-security-review.md))
 
 See [docs/architecture.md](docs/architecture.md), [docs/database-schema.md](docs/database-schema.md), [docs/api-contracts.md](docs/api-contracts.md), [docs/frontend-structure.md](docs/frontend-structure.md), and [docs/roadmap.md](docs/roadmap.md).
 
