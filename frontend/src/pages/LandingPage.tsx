@@ -131,10 +131,11 @@ export function LandingPage() {
               <Card>
                 <CardHeader>
                   <ShieldCheck className="h-5 w-5 text-primary mb-2" />
-                  <CardTitle>3. Export Explainable Evidence</CardTitle>
+                  <CardTitle>3. Coordinate Group Work &amp; Presentations</CardTitle>
                   <CardDescription>
-                    Every finding cites the requirement, page/heading, and excerpt—never marking a
-                    5-word stub heading as complete. Download a Markdown or JSON report anytime.
+                    Auto-assign presentation roles and speaking time grounded in your document,
+                    manage Kanban tasks, rehearse with the built-in timer, and export shareable
+                    individual or group plans.
                   </CardDescription>
                 </CardHeader>
               </Card>
@@ -178,7 +179,8 @@ export function LandingPage() {
           <div>
             <p className="font-medium text-foreground">SubmitCheck</p>
             <p className="text-xs">
-              Open-source academic submission assistant released under the MIT License.
+              Open-source academic submission assistant (MIT License) · Runs on Windows, macOS, and
+              Linux.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">

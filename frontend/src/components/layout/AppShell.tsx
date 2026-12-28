@@ -17,7 +17,6 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 const primaryNav = [
@@ -27,10 +26,10 @@ const primaryNav = [
   { to: '/settings', label: 'Profile & Settings', icon: Settings },
 ];
 
-const roadmapNav = [
-  { to: '/groups', label: 'Group Workspace', icon: Users, phase: 'Phase 2' },
-  { to: '/tasks', label: 'Task Board', icon: Kanban, phase: 'Phase 2' },
-  { to: '/presentations', label: 'Presentation Planner', icon: Presentation, phase: 'Phase 2' },
+const collaborationNav = [
+  { to: '/groups', label: 'Group Workspace', icon: Users },
+  { to: '/tasks', label: 'Task Board & My Tasks', icon: Kanban },
+  { to: '/presentations', label: 'Presentation Planner', icon: Presentation },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -86,7 +85,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Collaboration Suite
             </p>
-            {roadmapNav.map((item) => {
+            {collaborationNav.map((item) => {
               const Icon = item.icon;
               return (
                 <NavLink
@@ -94,20 +93,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   to={item.to}
                   className={({ isActive }) =>
                     cn(
-                      'flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                      'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                       isActive
                         ? 'bg-surface-muted text-foreground'
                         : 'text-muted-foreground hover:bg-surface-muted/60 hover:text-foreground'
                     )
                   }
                 >
-                  <span className="flex items-center gap-2.5">
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </span>
-                  <Badge variant="roadmap" className="text-[10px] px-1.5 py-0">
-                    {item.phase}
-                  </Badge>
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{item.label}</span>
                 </NavLink>
               );
             })}

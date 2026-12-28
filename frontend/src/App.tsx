@@ -15,7 +15,7 @@ import { ReportsPage } from '@/pages/ReportsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { GroupWorkspacePage } from '@/pages/GroupWorkspacePage';
 import { TaskBoardPage } from '@/pages/TaskBoardPage';
-import { RoadmapPlaceholderPage } from '@/pages/RoadmapPlaceholderPage';
+import { PresentationPlannerPage } from '@/pages/PresentationPlannerPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -122,16 +122,7 @@ export function App() {
         path="/presentations"
         element={
           <ProtectedRoute>
-            <RoadmapPlaceholderPage
-              title="Presentation Role Planner"
-              phase="Phase 2"
-              summary="Distribute presentation sections and speaking time grounded in your uploaded assignment."
-              plannedItems={[
-                'Auto-assign topics and balance speaking time across team members',
-                'Document-grounded speaking notes and suggested speaker transitions',
-                'Interactive rehearsal timer and exportable presentation plan',
-              ]}
-            />
+            <PresentationPlannerPage />
           </ProtectedRoute>
         }
       />
