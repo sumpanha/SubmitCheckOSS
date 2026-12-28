@@ -9,20 +9,14 @@ import { RegisterPage } from '@/pages/RegisterPage';
 const DashboardPage = lazy(() =>
   import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
 );
-const AssignmentsPage = lazy(() =>
-  import('@/pages/AssignmentsPage').then((m) => ({ default: m.AssignmentsPage }))
+const UnifiedFileCheckerPage = lazy(() =>
+  import('@/pages/UnifiedFileCheckerPage').then((m) => ({ default: m.UnifiedFileCheckerPage }))
 );
-const NewAssignmentPage = lazy(() =>
-  import('@/pages/NewAssignmentPage').then((m) => ({ default: m.NewAssignmentPage }))
+const UnifiedGroupHubPage = lazy(() =>
+  import('@/pages/UnifiedGroupHubPage').then((m) => ({ default: m.UnifiedGroupHubPage }))
 );
-const DocumentUploadPage = lazy(() =>
-  import('@/pages/DocumentUploadPage').then((m) => ({ default: m.DocumentUploadPage }))
-);
-const RequirementReviewPage = lazy(() =>
-  import('@/pages/RequirementReviewPage').then((m) => ({ default: m.RequirementReviewPage }))
-);
-const AssignmentAnalysisPage = lazy(() =>
-  import('@/pages/AssignmentAnalysisPage').then((m) => ({ default: m.AssignmentAnalysisPage }))
+const MyTasksPage = lazy(() =>
+  import('@/pages/MyTasksPage').then((m) => ({ default: m.MyTasksPage }))
 );
 const DetailedResultsPage = lazy(() =>
   import('@/pages/DetailedResultsPage').then((m) => ({ default: m.DetailedResultsPage }))
@@ -35,15 +29,6 @@ const ReportsPage = lazy(() =>
 );
 const SettingsPage = lazy(() =>
   import('@/pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
-);
-const GroupWorkspacePage = lazy(() =>
-  import('@/pages/GroupWorkspacePage').then((m) => ({ default: m.GroupWorkspacePage }))
-);
-const TaskBoardPage = lazy(() =>
-  import('@/pages/TaskBoardPage').then((m) => ({ default: m.TaskBoardPage }))
-);
-const PresentationPlannerPage = lazy(() =>
-  import('@/pages/PresentationPlannerPage').then((m) => ({ default: m.PresentationPlannerPage }))
 );
 
 function RouteFallback() {
@@ -78,6 +63,7 @@ export function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
+      {/* 5 Clean Primary Destinations */}
       <Route
         path="/dashboard"
         element={
@@ -87,26 +73,62 @@ export function App() {
         }
       />
       <Route
-        path="/assignments"
+        path="/check"
         element={
           <ProtectedRoute>
-            <AssignmentsPage />
+            <UnifiedFileCheckerPage />
           </ProtectedRoute>
         }
       />
       <Route
-        path="/assignments/new"
+        path="/check/:id"
         element={
           <ProtectedRoute>
-            <NewAssignmentPage />
+            <UnifiedFileCheckerPage />
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/workspace"
+        element={
+          <ProtectedRoute>
+            <UnifiedGroupHubPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/my-tasks"
+        element={
+          <ProtectedRoute>
+            <MyTasksPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/reports"
+        element={
+          <ProtectedRoute>
+            <ReportsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <SettingsPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Deep-link & backward-compatible routes */}
+      <Route path="/assignments" element={<Navigate to="/check" replace />} />
+      <Route path="/assignments/new" element={<Navigate to="/check" replace />} />
       <Route
         path="/assignments/:id/upload"
         element={
           <ProtectedRoute>
-            <DocumentUploadPage />
+            <UnifiedFileCheckerPage />
           </ProtectedRoute>
         }
       />
@@ -114,7 +136,7 @@ export function App() {
         path="/assignments/:id/requirements"
         element={
           <ProtectedRoute>
-            <RequirementReviewPage />
+            <UnifiedFileCheckerPage />
           </ProtectedRoute>
         }
       />
@@ -122,7 +144,7 @@ export function App() {
         path="/assignments/:id/analysis"
         element={
           <ProtectedRoute>
-            <AssignmentAnalysisPage />
+            <UnifiedFileCheckerPage />
           </ProtectedRoute>
         }
       />
@@ -150,46 +172,9 @@ export function App() {
           </ProtectedRoute>
         }
       />
-      <Route
-        path="/reports"
-        element={
-          <ProtectedRoute>
-            <ReportsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/settings"
-        element={
-          <ProtectedRoute>
-            <SettingsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/groups"
-        element={
-          <ProtectedRoute>
-            <GroupWorkspacePage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/tasks"
-        element={
-          <ProtectedRoute>
-            <TaskBoardPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/presentations"
-        element={
-          <ProtectedRoute>
-            <PresentationPlannerPage />
-          </ProtectedRoute>
-        }
-      />
+      <Route path="/groups" element={<Navigate to="/workspace?tab=team" replace />} />
+      <Route path="/tasks" element={<Navigate to="/workspace?tab=tasks" replace />} />
+      <Route path="/presentations" element={<Navigate to="/workspace?tab=presentation" replace />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
