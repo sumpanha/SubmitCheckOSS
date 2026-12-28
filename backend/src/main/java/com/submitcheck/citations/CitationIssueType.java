@@ -1,0 +1,11 @@
+package com.submitcheck.citations;
+
+public enum CitationIssueType {
+    UNMATCHED_IN_TEXT,
+    UNCITED_REFERENCE,
+    DUPLICATE_REFERENCE,
+    INCONSISTENT_STYLE,
+    POTENTIAL_FORMAT_ISSUE,
+    INCOMPLETE_METADATA,
+    DOI_VALIDATION
+}
