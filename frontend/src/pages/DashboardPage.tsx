@@ -6,6 +6,9 @@ import {
   FileCheck,
   FilePlus2,
   FileText,
+  Kanban,
+  ListTodo,
+  Presentation,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -57,6 +60,58 @@ export function DashboardPage() {
           Could not load your dashboard right now. Ensure the backend API is running and refresh.
         </Alert>
       )}
+
+      {/* 1-Click Quick Navigation */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Link
+          to="/assignments"
+          className="rounded-xl border border-border bg-surface p-4 hover:border-primary/60 transition-colors flex items-start gap-3"
+        >
+          <span className="h-9 w-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <FileCheck className="h-4 w-4" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold">File Checker</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Compare File A vs File B</p>
+          </div>
+        </Link>
+        <Link
+          to="/tasks?tab=board"
+          className="rounded-xl border border-border bg-surface p-4 hover:border-primary/60 transition-colors flex items-start gap-3"
+        >
+          <span className="h-9 w-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <Kanban className="h-4 w-4" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold">Group Tasks</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Kanban &amp; fair task splits</p>
+          </div>
+        </Link>
+        <Link
+          to="/tasks?tab=my"
+          className="rounded-xl border border-border bg-surface p-4 hover:border-primary/60 transition-colors flex items-start gap-3"
+        >
+          <span className="h-9 w-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <ListTodo className="h-4 w-4" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold">My Tasks &amp; Timer</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Personal checklist &amp; rehearsal</p>
+          </div>
+        </Link>
+        <Link
+          to="/presentations"
+          className="rounded-xl border border-border bg-surface p-4 hover:border-primary/60 transition-colors flex items-start gap-3"
+        >
+          <span className="h-9 w-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <Presentation className="h-4 w-4" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold">Presentation Planner</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Auto-assign roles &amp; share plan</p>
+          </div>
+        </Link>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Card>

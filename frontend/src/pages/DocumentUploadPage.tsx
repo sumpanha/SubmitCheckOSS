@@ -60,6 +60,24 @@ export function DocumentUploadPage() {
     },
   });
 
+  const quickCompareMutation = useMutation({
+    mutationFn: async () => {
+      await api.extractRequirements(assignmentId!);
+      await api.confirmRequirements(assignmentId!);
+      return api.runAnalysis(assignmentId!, subDocs[0]?.id);
+    },
+    onSuccess: (detail) => {
+      setUploadError(null);
+      void queryClient.invalidateQueries({ queryKey: ['requirements', assignmentId] });
+      void queryClient.invalidateQueries({ queryKey: ['analyses', assignmentId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      navigate(`/assignments/${assignmentId}/results/${detail.run.id}`);
+    },
+    onError: (err) => {
+      setUploadError(err instanceof ApiError ? err.message : 'Quick comparison failed.');
+    },
+  });
+
   const reqDocs = documents.filter((d) => d.documentRole === 'REQUIREMENT');
   const subDocs = documents.filter((d) => d.documentRole === 'SUBMISSION');
 
@@ -119,14 +137,26 @@ export function DocumentUploadPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {reqDocs.length > 0 && subDocs.length > 0 && (
+              <Button
+                onClick={() => quickCompareMutation.mutate()}
+                disabled={quickCompareMutation.isPending || extractMutation.isPending || isLoading}
+              >
+                {quickCompareMutation.isPending
+                  ? 'Extracting & comparing...'
+                  : '1-Click Extract & Compare Now'}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            )}
             {reqDocs.length > 0 && (
               <Button
+                variant={subDocs.length > 0 ? 'secondary' : 'default'}
                 onClick={() => extractMutation.mutate()}
-                disabled={extractMutation.isPending || isLoading}
+                disabled={extractMutation.isPending || quickCompareMutation.isPending || isLoading}
               >
                 {extractMutation.isPending
                   ? 'Extracting requirements...'
-                  : 'Extract Requirements & Review'}
+                  : 'Review & Edit Requirements First'}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             )}
@@ -134,7 +164,7 @@ export function DocumentUploadPage() {
               variant="outline"
               onClick={() => navigate(`/assignments/${assignmentId}/requirements`)}
             >
-              Skip to Requirements
+              Manual Requirements
             </Button>
           </div>
         </CardContent>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -33,6 +33,17 @@ export function TaskBoardPage() {
   const [tab, setTab] = useState<'board' | 'my'>(
     searchParams.get('tab') === 'my' ? 'my' : 'board'
   );
+
+  useEffect(() => {
+    setTab(searchParams.get('tab') === 'my' ? 'my' : 'board');
+  }, [searchParams]);
+
+  const switchTab = (next: 'board' | 'my') => {
+    setTab(next);
+    const params = new URLSearchParams(searchParams);
+    params.set('tab', next);
+    setSearchParams(params);
+  };
   const [error, setError] = useState<string | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [newTitle, setNewTitle] = useState('');
@@ -161,14 +172,14 @@ export function TaskBoardPage() {
           <Button
             variant={tab === 'board' ? 'default' : 'outline'}
             size="sm"
-            onClick={() => setTab('board')}
+            onClick={() => switchTab('board')}
           >
             Group Tasks
           </Button>
           <Button
             variant={tab === 'my' ? 'default' : 'outline'}
             size="sm"
-            onClick={() => setTab('my')}
+            onClick={() => switchTab('my')}
           >
             My Tasks ({myTasks.length})
           </Button>

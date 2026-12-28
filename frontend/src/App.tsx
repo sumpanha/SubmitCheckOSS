@@ -9,6 +9,9 @@ import { RegisterPage } from '@/pages/RegisterPage';
 const DashboardPage = lazy(() =>
   import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
 );
+const AssignmentsPage = lazy(() =>
+  import('@/pages/AssignmentsPage').then((m) => ({ default: m.AssignmentsPage }))
+);
 const NewAssignmentPage = lazy(() =>
   import('@/pages/NewAssignmentPage').then((m) => ({ default: m.NewAssignmentPage }))
 );
@@ -80,6 +83,14 @@ export function App() {
         element={
           <ProtectedRoute>
             <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/assignments"
+        element={
+          <ProtectedRoute>
+            <AssignmentsPage />
           </ProtectedRoute>
         }
       />
