@@ -1,0 +1,16 @@
+package com.submitcheck.requirements;
+
+public enum RequirementCategory {
+    REQUIRED_SECTION,
+    WORD_COUNT,
+    CITATION_STYLE,
+    MIN_REFERENCES,
+    FORMATTING,
+    DIAGRAM_OR_TABLE,
+    RUBRIC_CRITERION,
+    LEARNING_OBJECTIVE,
+    SUBMISSION_INSTRUCTION,
+    PRESENTATION,
+    DEADLINE,
+    OTHER
+}
