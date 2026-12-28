@@ -1,3 +1,14 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="SubmitCheck — Check smarter. Submit confidently." width="460" />
+</p>
+
+<p align="center">
+  <strong>Open-source academic submission assistant for Windows, macOS, and Linux.</strong><br/>
+  Compare lecturer assignment briefs (File A) against student drafts (File B), coordinate group tasks, and plan presentations.
+</p>
+
+---
+
 # SubmitCheck
 
 **Check smarter. Submit confidently.**

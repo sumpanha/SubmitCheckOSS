@@ -33,8 +33,30 @@ set -euo pipefail
 HOME_DIR="${SUBMITCHECK_HOME:-$HOME/.submitcheck}"
 CMD="${1:-help}"
 
+resolve_java_home() {
+  if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ]; then
+    return
+  fi
+  for candidate in /usr/lib/jvm/java-21-temurin-jdk /usr/lib/jvm/temurin-21-jdk /usr/lib/jvm/java-21-openjdk /usr/lib/jvm/java-21-openjdk-amd64; do
+    if [ -x "$candidate/bin/java" ]; then
+      export JAVA_HOME="$candidate"
+      return
+    fi
+  done
+}
+
+open_browser() {
+  URL="$1"
+  if command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "$URL" >/dev/null 2>&1 &
+  elif command -v open >/dev/null 2>&1; then
+    open "$URL" >/dev/null 2>&1 &
+  fi
+}
+
 case "$CMD" in
   start)
+    resolve_java_home
     echo "Starting SubmitCheck (Backend http://localhost:8080 | Frontend http://localhost:5173)..."
     (cd "$HOME_DIR/backend" && mvn spring-boot:run -Dspring-boot.run.profiles=dev) &
     BACK_PID=$!
@@ -43,12 +65,34 @@ case "$CMD" in
     [ -d node_modules ] || npm install
     npm run dev
     ;;
+  gui)
+    resolve_java_home
+    LOG_DIR="$HOME_DIR/logs"
+    mkdir -p "$LOG_DIR"
+    if ! curl -fsS http://localhost:8080/actuator/health >/dev/null 2>&1; then
+      nohup bash -c "cd '$HOME_DIR/backend' && mvn spring-boot:run -Dspring-boot.run.profiles=dev" > "$LOG_DIR/backend.log" 2>&1 &
+    fi
+    if ! curl -fsS http://localhost:5173 >/dev/null 2>&1; then
+      nohup bash -c "cd '$HOME_DIR/frontend' && ([ -d node_modules ] || npm install) && npm run dev" > "$LOG_DIR/frontend.log" 2>&1 &
+      for _ in $(seq 1 25); do
+        if curl -fsS http://localhost:5173 >/dev/null 2>&1; then break; fi
+        sleep 1
+      done
+    fi
+    open_browser "http://localhost:5173"
+    ;;
+  stop)
+    pkill -f "submitcheck-backend" 2>/dev/null || true
+    pkill -f "$HOME_DIR/frontend" 2>/dev/null || true
+    echo "Stopped background SubmitCheck processes."
+    ;;
   docker)
     echo "Starting SubmitCheck full Docker stack at http://localhost:8081 ..."
     cd "$HOME_DIR"
     docker compose --profile full up --build
     ;;
   test)
+    resolve_java_home
     (cd "$HOME_DIR/backend" && mvn test)
     (cd "$HOME_DIR/frontend" && npm install && npm test && npm run build)
     ;;
@@ -66,7 +110,9 @@ case "$CMD" in
     cat <<USAGE
 SubmitCheck CLI (MIT Licensed)
 Usage:
-  submitcheck start    Start backend (local H2 dev mode) + frontend at http://localhost:5173
+  submitcheck start    Start backend (local H2 dev mode) + frontend in terminal (http://localhost:5173)
+  submitcheck gui      Start in background and open SubmitCheck in your browser (used by desktop app icon)
+  submitcheck stop     Stop background SubmitCheck processes
   submitcheck docker   Start full Docker Compose stack (PostgreSQL/Redis/MinIO) at http://localhost:8081
   submitcheck test     Run backend and frontend test suites
   submitcheck update   Update SubmitCheck to the latest version on main
@@ -78,6 +124,29 @@ EOF
 
 chmod +x "$BIN_DIR/submitcheck"
 
+# Install Linux desktop application entry & SVG icon so SubmitCheck appears in the App Menu
+if [ "$(uname -s)" = "Linux" ]; then
+  ICON_DIR="$HOME/.local/share/icons/hicolor/scalable/apps"
+  APP_DIR="$HOME/.local/share/applications"
+  mkdir -p "$ICON_DIR" "$APP_DIR"
+  cp "$INSTALL_DIR/assets/icon.svg" "$ICON_DIR/submitcheck.svg"
+  cat > "$APP_DIR/submitcheck.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=SubmitCheck
+GenericName=Academic Submission Assistant
+Comment=Check smarter. Submit confidently.
+Exec=$BIN_DIR/submitcheck gui
+Icon=$ICON_DIR/submitcheck.svg
+Terminal=false
+Categories=Education;Office;Utility;
+Keywords=academic;assignment;pdf;docx;citations;presentation;
+DESKTOP
+  chmod +x "$APP_DIR/submitcheck.desktop"
+  command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APP_DIR" 2>/dev/null || true
+  echo "  Desktop App Menu  : Installed ($APP_DIR/submitcheck.desktop)"
+fi
+
 echo ""
 echo "SubmitCheck installed successfully!"
 echo "  Install directory : $INSTALL_DIR"
@@ -85,7 +154,7 @@ echo "  Launcher command  : $BIN_DIR/submitcheck"
 echo ""
 case ":$PATH:" in
   *":$BIN_DIR:"*)
-    echo "Run 'submitcheck start' (no Docker) or 'submitcheck docker' (Docker Compose) to launch."
+    echo "Run 'submitcheck start', 'submitcheck gui', or open SubmitCheck from your Application Menu!"
     ;;
   *)
     echo "Add $BIN_DIR to your PATH to run 'submitcheck' from anywhere:"

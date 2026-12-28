@@ -41,8 +41,21 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.1.0"; fi
-          mkdir -p dist/stage/opt/submitcheck dist/stage/usr/local/bin
+          mkdir -p dist/stage/opt/submitcheck dist/stage/usr/local/bin dist/stage/usr/share/applications dist/stage/usr/share/icons/hicolor/scalable/apps
           cp backend/target/submitcheck-backend-*.jar dist/stage/opt/submitcheck/submitcheck.jar
+          cp assets/icon.svg dist/stage/usr/share/icons/hicolor/scalable/apps/submitcheck.svg
+
+          cat > dist/stage/usr/share/applications/submitcheck.desktop <<'DESKTOP'
+          [Desktop Entry]
+          Type=Application
+          Name=SubmitCheck
+          GenericName=Academic Submission Assistant
+          Comment=Check smarter. Submit confidently.
+          Exec=/usr/local/bin/submitcheck
+          Icon=submitcheck
+          Terminal=true
+          Categories=Education;Office;Utility;
+          DESKTOP
 
           cat > dist/stage/usr/local/bin/submitcheck <<'EOF'
           #!/usr/bin/env bash

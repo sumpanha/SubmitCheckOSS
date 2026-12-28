@@ -4,7 +4,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Download,
-  FileCheck2,
   FileSearch,
   Github,
   Moon,
@@ -27,9 +26,7 @@ export function LandingPage() {
       <header className="border-b border-border bg-surface/90 backdrop-blur-xs sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <span className="h-8 w-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center">
-              <FileCheck2 className="h-4 w-4" />
-            </span>
+            <img src="/favicon.svg" alt="SubmitCheck logo" className="h-8 w-8 rounded-lg" />
             <span>SubmitCheck</span>
           </Link>
           <div className="flex items-center gap-2">

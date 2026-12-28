@@ -2,7 +2,6 @@ import React from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   CheckSquare,
-  FileCheck2,
   FileText,
   FolderPlus,
   LayoutDashboard,
@@ -46,9 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex bg-background text-foreground">
       <aside className="hidden md:flex md:w-64 md:flex-col border-r border-border bg-surface">
         <div className="h-16 px-5 flex items-center gap-2.5 border-b border-border">
-          <div className="h-8 w-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center">
-            <FileCheck2 className="h-4 w-4" />
-          </div>
+          <img src="/favicon.svg" alt="SubmitCheck logo" className="h-8 w-8 rounded-lg" />
           <Link to="/dashboard" className="font-semibold tracking-tight text-base">
             SubmitCheck
           </Link>
